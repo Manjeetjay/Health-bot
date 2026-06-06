@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AI-powered symptom checker with Gemini integration. Get informational health guidance instantly." />
+    <title>Care Compass — Symptom Checker</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-panel">
+          <div class="brand-row">
+            <div class="brand-icon">+</div>
+            <div>
+              <h1>Care Compass</h1>
+              <p class="brand-tagline">AI Symptom Checker</p>
+            </div>
+          </div>
+          <p class="brand-description">
+            Submit symptoms in plain language. Get AI-powered guidance from Gemini with automatic local fallback.
+          </p>
+        </div>
+
+        <nav class="nav-panel" aria-label="Primary">
+          <button class="nav-link active" data-screen="overview" type="button">
+            <span class="nav-kicker">01</span>
+            <span>
+              <strong>Overview</strong>
+              <small>How the system works</small>
+            </span>
+          </button>
+          <button class="nav-link" data-screen="check" type="button">
+            <span class="nav-kicker">02</span>
+            <span>
+              <strong>New Check</strong>
+              <small>Submit symptoms</small>
+            </span>
+          </button>
+          <button class="nav-link" data-screen="history" type="button">
+            <span class="nav-kicker">03</span>
+            <span>
+              <strong>History</strong>
+              <small>Past conversations</small>
+            </span>
+          </button>
+          <button class="nav-link" data-screen="safety" type="button">
+            <span class="nav-kicker">04</span>
+            <span>
+              <strong>Safety</strong>
+              <small>Limitations &amp; disclaimers</small>
+            </span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main-stage">
+        <header class="topbar">
+          <div>
+            <h2 class="topbar-title">Symptom Checker</h2>
+            <p class="topbar-sub">AI-powered guidance with source transparency</p>
+          </div>
+          <div class="topbar-actions">
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              System Online
+            </div>
+            <button id="jump-to-check" class="btn-primary" type="button">
+              New Check
+            </button>
+          </div>
+        </header>
+
+        <!-- ── Overview ──────────────────────────────── -->
+        <section id="screen-overview" class="screen active">
+          <div class="hero-card">
+            <div class="hero-content">
+              <span class="label">Welcome</span>
+              <h3>Describe your symptoms, get instant guidance</h3>
+              <p>
+                Enter symptoms in everyday language. Gemini provides AI-powered insights with a single low-cost request. When the API is unavailable, local rules provide immediate fallback.
+              </p>
+              <div class="hero-actions">
+                <button class="btn-primary" data-screen-target="check" type="button">
+                  Check Symptoms
+                </button>
+                <button class="btn-ghost" data-screen-target="history" type="button">
+                  View History
+                </button>
+              </div>
+            </div>
+            <div class="hero-metrics">
+              <div class="metric-card">
+                <span class="label">Primary</span>
+                <strong>Gemini API</strong>
+                <small>Single request · Capped tokens · Low cost</small>
+              </div>
+              <div class="metric-card metric-warm">
+                <span class="label">Fallback</span>
+                <strong>Local Rules</strong>
+                <small>Always available · No API needed</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h2>How It Works</h2>
+              </div>
+              <div class="timeline">
+                <div class="timeline-item">
+                  <span>1</span>
+                  <p>Enter a user ID and describe symptoms in plain language.</p>
+                </div>
+                <div class="timeline-item">
+                  <span>2</span>
+                  <p>Gemini generates a concise, structured response via a single API call.</p>
+                </div>
+                <div class="timeline-item">
+                  <span>3</span>
+                  <p>If the API fails or times out, local rules provide instant fallback.</p>
+                </div>
+                <div class="timeline-item">
+                  <span>4</span>
+                  <p>Every response is saved in memory with its source label for review.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Quick Start</h2>
+              </div>
+              <div class="chip-grid">
+                <button class="symptom-chip" data-symptoms="fever headache body pain" type="button">
+                  Fever, headache, body pain
+                </button>
+                <button class="symptom-chip" data-symptoms="cough sore throat fatigue" type="button">
+                  Cough, sore throat, fatigue
+                </button>
+                <button class="symptom-chip" data-symptoms="headache dizziness low energy" type="button">
+                  Headache, dizziness, low energy
+                </button>
+                <button class="symptom-chip" data-symptoms="mild fever cough congestion" type="button">
+                  Mild fever, cough, congestion
+                </button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ── New Check ─────────────────────────────── -->
+        <section id="screen-check" class="screen">
+          <div class="workspace-grid">
+            <section class="panel form-panel">
+              <div class="panel-header">
+                <h2>Symptom Intake</h2>
+                <span class="panel-note">One request per submission</span>
+              </div>
+              <form id="chat-form">
+                <label class="field">
+                  <span>User ID</span>
+                  <input id="user-id" name="user_id" placeholder="e.g. user_a3k9" required />
+                </label>
+
+                <label class="field">
+                  <span>Symptoms</span>
+                  <textarea
+                    id="symptoms"
+                    name="symptoms"
+                    rows="6"
+                    placeholder="Describe symptoms in plain language — e.g. fever, headache, body pain, dry cough"
+                    required
+                  ></textarea>
+                </label>
+
+                <div class="inline-actions">
+                  <button id="submit-button" class="btn-primary" type="submit">
+                    Generate Guidance
+                  </button>
+                  <button id="load-history-inline" class="btn-ghost" type="button">
+                    Load History
+                  </button>
+                </div>
+                <p id="form-status" class="support-copy">
+                  Ready. Press Ctrl+Enter to submit.
+                </p>
+              </form>
+            </section>
+
+            <section id="result-card" class="panel result-panel hidden">
+              <div class="panel-header">
+                <h2>Response</h2>
+                <span id="source-badge" class="source-badge">gemini</span>
+              </div>
+
+              <div id="source-banner" class="source-banner gemini">
+                <div>
+                  <p id="source-title" class="source-title">Gemini-assisted guidance</p>
+                  <p id="source-description" class="source-description">
+                    This response came from the Gemini API using a low-cost structured prompt.
+                  </p>
+                </div>
+              </div>
+
+              <div class="result-block">
+                <p class="section-label">Possible condition</p>
+                <p id="diagnosis-text" class="diagnosis-text"></p>
+              </div>
+
+              <div class="result-block">
+                <p class="section-label">Recommendations</p>
+                <ul id="recommendations-list" class="recommendations-list"></ul>
+              </div>
+
+              <div class="disclaimer-block">
+                <p class="section-label">Disclaimer</p>
+                <p id="result-disclaimer" class="support-copy"></p>
+              </div>
+            </section>
+
+            <section id="empty-result" class="panel empty-result-panel">
+              <div class="empty-illustration"></div>
+              <h3>No response yet</h3>
+              <p class="support-copy">
+                Submit symptoms to generate guidance. Results will show whether the answer came from Gemini or local fallback.
+              </p>
+            </section>
+          </div>
+        </section>
+
+        <!-- ── History ───────────────────────────────── -->
+        <section id="screen-history" class="screen">
+          <div class="history-layout">
+            <section class="panel history-panel">
+              <div class="panel-header">
+                <h2>Conversation History</h2>
+                <button id="refresh-history" class="btn-ghost" type="button">Refresh</button>
+              </div>
+              <p class="support-copy" style="margin-bottom: 12px;">
+                In-memory storage — resets on server restart.
+              </p>
+              <div id="history-list" class="history-list">
+                <p class="empty-state">Enter a user ID on the New Check screen to load history.</p>
+              </div>
+            </section>
+
+            <section class="panel history-detail-panel">
+              <div class="panel-header">
+                <h2>Details</h2>
+                <span id="history-source-badge" class="source-badge">source</span>
+              </div>
+              <div id="history-detail-empty" class="history-detail-empty">
+                <p class="support-copy">
+                  Select a conversation from the list to view its details.
+                </p>
+              </div>
+              <div id="history-detail" class="history-detail hidden">
+                <p class="section-label">Symptoms</p>
+                <p id="history-detail-symptoms" class="detail-copy"></p>
+
+                <p class="section-label">Diagnosis</p>
+                <p id="history-detail-diagnosis" class="detail-copy strong"></p>
+
+                <p class="section-label">Recommendations</p>
+                <ul id="history-detail-recommendations" class="recommendations-list"></ul>
+
+                <div id="history-source-banner" class="source-banner gemini compact">
+                  <div>
+                    <p id="history-source-title" class="source-title">Gemini-assisted guidance</p>
+                    <p id="history-source-description" class="source-description">
+                      This entry was generated with Gemini.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ── Safety ────────────────────────────────── -->
+        <section id="screen-safety" class="screen">
+          <div class="safety-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Clinical Limits</h2>
+              </div>
+              <p class="support-copy">
+                This chatbot is informational only — not a substitute for professional medical advice.
+              </p>
+              <ul class="safety-list">
+                <li>Does not diagnose, prescribe, or determine emergency severity.</li>
+                <li>Does not use patient records, labs, imaging, or physical exams.</li>
+                <li>Fallback responses are simple keyword rules — treat as general guidance only.</li>
+              </ul>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Seek Urgent Care For</h2>
+              </div>
+              <ul class="safety-list urgent">
+                <li>Chest pain or severe trouble breathing</li>
+                <li>Confusion, fainting, or seizures</li>
+                <li>High fever that persists or rapidly worsens</li>
+                <li>Severe dehydration or inability to keep fluids down</li>
+              </ul>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
